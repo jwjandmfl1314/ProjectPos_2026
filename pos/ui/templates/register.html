@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block heading %}Register · Process Sale{% endblock %}
+{% block sub %}Scan or pick a product, then take payment.{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Product catalogue</h2>
+      <span class="hint">{{ products|length }} items in catalogue</span>
+    </div>
+
+    <form class="scanbar" method="post" action="{{ url_for('scan') }}">
+      <input type="text" name="barcode" placeholder="Scan barcode or type SKU  (e.g. 6921168509256)" autocomplete="off">
+      <input type="number" name="quantity" value="1" min="1" class="qty">
+      <button class="btn primary" type="submit">Add item</button>
+    </form>
+
+    <div class="tiles">
+      {% for p in products %}
+      <form method="post" action="{{ url_for('scan') }}" class="tile">
+        <input type="hidden" name="barcode" value="{{ p.item_id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit">
+          <span class="cat">{{ p.category }}</span>
+          <span class="name">{{ p.name }}</span>
+          <span class="price">¥{{ '%.2f'|format(p.unit_price.cents / 100) }}</span>
+          <span class="stock {{ 'low' if p.stock < 20 }}">{{ p.stock }} in stock</span>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel cart">
+    <div class="panel-head">
+      <h2>Current sale</h2>
+      <span class="hint">Sale in progress</span>
+    </div>
+
+    {% if sale.line_items %}
+    <table class="lines">
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody>
+      {% for line in sale.line_items %}
+        <tr>
+          <td><b>{{ line.product.name }}</b><div class="small muted">{{ line.item_id }}</div></td>
+          <td class="num">{{ line.quantity }}</td>
+          <td class="num">{{ line.unit_price }}</td>
+          <td class="num">{{ line.subtotal() }}</td>
+          <td class="num">
+            <form method="post" action="{{ url_for('remove') }}">
+              <input type="hidden" name="item_id" value="{{ line.item_id }}">
+              <button class="link" type="submit">✕</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No items yet — scan a barcode to start the sale.</div>
+    {% endif %}
+
+    <form class="pricing" method="post" action="{{ url_for('pricing') }}">
+      <label>Pricing</label>
+      <select name="pricing" onchange="this.form.submit()">
+        <option value="standard" {{ 'selected' if sale.pricing_strategy.name == 'Standard' }}>Standard</option>
+        <option value="member" {{ 'selected' if 'Member' in sale.pricing_strategy.name }}>Member −5%</option>
+        <option value="bundle" {{ 'selected' if 'Bundle' in sale.pricing_strategy.name }}>Bundle 3 → −10%</option>
+      </select>
+    </form>
+
+    <div class="totals">
+      <div><span>Subtotal</span><span>{{ sale.subtotal() }}</span></div>
+      <div><span>Discount ({{ sale.pricing_strategy.name }})</span><span class="{{ 'neg' if sale.discount().cents else '' }}">{{ '−' ~ sale.discount() if sale.discount().cents else sale.discount() }}</span></div>
+      <div class="grand"><span>Total due</span><span>{{ sale.total() }}</span></div>
+    </div>
+
+    <a class="btn checkout {{ 'disabled' if not sale.line_items }}" href="{{ url_for('checkout') }}">Take payment →</a>
+  </section>
+</div>
+{% endblock %}
