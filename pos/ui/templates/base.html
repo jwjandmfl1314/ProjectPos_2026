@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoS 2026 · {{ active|capitalize }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>PoS<span class="brand-num">2026</span></div>
+    <div class="store">Sunrise Supermarket · Till 01</div>
+    <nav>
+      <a class="{{ 'active' if active == 'sale' }}" href="{{ url_for('pos') }}"><span class="ico">▤</span>Register</a>
+      <a class="{{ 'active' if active == 'return' }}" href="{{ url_for('returns') }}"><span class="ico">↩</span>Returns</a>
+      <a class="{{ 'active' if active == 'stock' }}" href="{{ url_for('stock') }}"><span class="ico">▦</span>Inventory</a>
+      <a class="{{ 'active' if active == 'sales' }}" href="{{ url_for('sales') }}"><span class="ico">≡</span>Sales log</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Cashier <b>{{ cashier }}</b></div>
+      <div class="muted">NUIST × SETU · Sprint 3</div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p class="sub">{% block sub %}{% endblock %}</p>
+      </div>
+      <div class="meta">
+        <span class="pill">Till 01 · Online</span>
+        <span class="pill ghost">{{ today }}</span>
+      </div>
+    </header>
+
+    {% if message %}<div class="alert">{{ message }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>
