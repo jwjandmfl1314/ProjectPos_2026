@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block heading %}Returns · Handle Returns{% endblock %}
+{% block sub %}Look up the original receipt, then select what comes back.{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Original receipt</h2><span class="hint">Receipt number from the customer</span></div>
+    <form class="scanbar" method="post" action="{{ url_for('returns_start') }}">
+      <input type="text" name="receipt_id" placeholder="Receipt no. (e.g. 3)" value="{{ till.original_receipt or '' }}">
+      <button class="btn primary" type="submit">Load receipt</button>
+    </form>
+
+    <table class="lines compact">
+      <thead><tr><th>Receipt</th><th class="num">Total</th><th class="num">When</th></tr></thead>
+      <tbody>
+      {% for s in sales %}
+        <tr>
+          <td><b>#{{ s.id }}</b> · {{ s.payment_method }}</td>
+          <td class="num">¥{{ '%.2f'|format(s.total_cents / 100) }}</td>
+          <td class="num small muted">{{ s.created_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Return basket</h2>
+      <span class="hint">{{ 'Receipt #' ~ till.original_receipt if till.pending_return else 'No receipt loaded' }}</span>
+    </div>
+
+    {% if till.pending_return %}
+      <div class="small muted mb">Returnable quantity = purchased − already refunded.</div>
+      <table class="lines">
+        <thead><tr><th>Item on receipt</th><th class="num">Bought</th><th class="num">Left</th><th class="num">Refunded</th><th></th></tr></thead>
+        <tbody>
+        {% for item_id, info in till.receipt_items.items() %}
+          <tr>
+            <td><b>{{ info.name }}</b><div class="small muted">{{ info.unit_price }} each</div></td>
+            <td class="num">{{ info.purchased }}</td>
+            <td class="num">{{ info.left }}</td>
+            <td class="num">{{ info.unit_price.multiply(till.pending_return.quantity_returned(item_id)) }}</td>
+            <td class="num">
+              {% if info.left > 0 %}
+              <form method="post" action="{{ url_for('returns_add') }}" class="inline">
+                <input type="hidden" name="item_id" value="{{ item_id }}">
+                <input type="number" name="quantity" value="1" min="1" max="{{ info.left }}" class="qty">
+                <button class="btn small" type="submit">Return</button>
+              </form>
+              {% else %}<span class="small muted">refunded</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="totals">
+        <div><span>Items to refund</span><span>{{ till.pending_return.item_count() }}</span></div>
+        <div class="grand"><span>Refund total</span><span>{{ till.pending_return.refund_total() }}</span></div>
+      </div>
+      <form method="post" action="{{ url_for('returns_commit') }}">
+        <button class="btn primary wide" type="submit">Confirm refund</button>
+      </form>
+    {% else %}
+      <div class="empty">Load a receipt to see the items that can be returned.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
