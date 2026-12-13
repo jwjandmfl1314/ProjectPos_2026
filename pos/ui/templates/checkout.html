@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block heading %}Payment{% endblock %}
+{% block sub %}{{ sale.item_count() }} item(s) · Total due {{ sale.total() }}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Basket</h2><span class="hint">Sale not yet completed</span></div>
+    <table class="lines">
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+      {% for line in sale.line_items %}
+        <tr><td>{{ line.product.name }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.subtotal() }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="totals">
+      <div><span>Subtotal</span><span>{{ sale.subtotal() }}</span></div>
+      <div><span>Discount ({{ sale.pricing_strategy.name }})</span><span class="{{ 'neg' if sale.discount().cents else '' }}">{{ '−' ~ sale.discount() if sale.discount().cents else sale.discount() }}</span></div>
+      <div class="grand"><span>Total due</span><span>{{ sale.total() }}</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Take payment</h2><span class="hint">Cash or card</span></div>
+    <form method="post" action="{{ url_for('pay') }}" class="payform">
+      <div class="methods">
+        <label class="method"><input type="radio" name="method" value="CASH" checked onchange="document.getElementById('cashbox').style.display='block'"> <span>Cash</span></label>
+        <label class="method"><input type="radio" name="method" value="CARD" onchange="document.getElementById('cashbox').style.display='none'"> <span>Bank card</span></label>
+      </div>
+
+      <div id="cashbox">
+        <label class="field-label">Cash tendered</label>
+        <input class="cash-input" type="text" name="tendered" value="{{ '%.2f'|format(sale.total().cents / 100) }}">
+        <div class="quick">
+          {% for note in [50, 100, 200, 500] %}
+          <button type="button" onclick="document.querySelector('.cash-input').value='{{ note }}.00'">¥{{ note }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <p class="small muted">Card payments are authorised through the acquiring-bank adapter.</p>
+      <button class="btn primary wide" type="submit">Complete payment</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
