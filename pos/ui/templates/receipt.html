@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block heading %}Payment accepted{% endblock %}
+{% block sub %}Receipt #{{ sale.id }} · change due {{ sale.change_due() }}{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel receipt-panel">
+    <pre class="receipt">{{ receipt }}</pre>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>What happened</h2></div>
+    <ul class="steps">
+      <li><b>Sale recorded</b><span>Sale #{{ sale.id }}, total {{ sale.total() }}, {{ sale.item_count() }} item(s).</span></li>
+      <li><b>Payment validated</b><span>{{ sale.payment.method }} {{ sale.payment.amount() }}{% if sale.payment.auth_code %} · auth {{ sale.payment.auth_code }}{% endif %}</span></li>
+      <li><b>Inventory updated</b><span>Stock reduced for every line item.</span></li>
+      <li><b>Receipt issued</b><span>Printed to the customer.</span></li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('reset') }}">New sale</a>
+      <a class="btn ghost" href="{{ url_for('returns') }}">Handle a return</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
