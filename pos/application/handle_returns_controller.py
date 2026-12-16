@@ -64,7 +64,9 @@ class HandleReturnsController:
     ) -> None:
         if quantity <= 0:
             raise ReturnNotAllowedError("Quantity must be at least 1")
-        remaining = receipt_items.get(item_id, {"left": 0})["left"]
+        if item_id not in receipt_items:
+            raise ReturnNotAllowedError("That item is not on the loaded receipt")
+        remaining = receipt_items[item_id]["left"] - sales_return.quantity_returned(item_id)
         if remaining <= 0:
             raise ReturnNotAllowedError("This item can no longer be returned")
         if quantity > remaining:

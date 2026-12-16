@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block heading %}Refund completed{% endblock %}
+{% block sub %}Refund #{{ sales_return.id }} · {{ sales_return.refund_total() }} returned to the customer{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <section class="panel receipt-panel">
+    <pre class="receipt">{{ voucher }}</pre>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>What happened</h2></div>
+    <ul class="steps">
+      <li><b>Return validated</b><span>Items checked against receipt #{{ sales_return.original_sale_id }}.</span></li>
+      <li><b>Refund calculated</b><span>{{ sales_return.item_count() }} item(s), {{ sales_return.refund_total() }} at the price paid.</span></li>
+      <li><b>Inventory restored</b><span>Returned units are back on the shelf.</span></li>
+      <li><b>Return recorded</b><span>Refund #{{ sales_return.id }} stored for audit.</span></li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('returns') }}">Next return</a>
+      <a class="btn ghost" href="{{ url_for('pos') }}">Back to register</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
