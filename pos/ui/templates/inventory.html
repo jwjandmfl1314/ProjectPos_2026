@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block heading %}Inventory{% endblock %}
+{% block sub %}Stock levels are updated by Process Sale and restored by Handle Returns.{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><h2>Stock on hand</h2><span class="hint">{{ products|length }} product descriptions</span></div>
+  <table class="lines">
+    <thead><tr><th>Barcode</th><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th>Level</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td class="mono small muted">{{ p.item_id }}</td>
+        <td><b>{{ p.name }}</b></td>
+        <td class="small">{{ p.category }}</td>
+        <td class="num">{{ p.unit_price }}</td>
+        <td class="num"><b>{{ p.stock }}</b></td>
+        <td>
+          <div class="bar"><span style="width: {{ [p.stock, 100]|min }}%"></span></div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

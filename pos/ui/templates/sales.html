@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block heading %}Sales log{% endblock %}
+{% block sub %}Last 20 completed sales stored in the sale repository.{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><h2>Completed sales</h2><span class="hint">Newest first</span></div>
+  <table class="lines">
+    <thead><tr><th class="num">#</th><th>When</th><th>Cashier</th><th>Payment</th><th class="num">Subtotal</th><th class="num">Discount</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for s in sales %}
+      <tr>
+        <td class="num"><b>{{ s.id }}</b></td>
+        <td class="small">{{ s.created_at }}</td>
+        <td class="small">{{ s.cashier }}</td>
+        <td><span class="tag">{{ s.payment_method }}</span></td>
+        <td class="num">¥{{ '%.2f'|format(s.subtotal_cents / 100) }}</td>
+        <td class="num neg">−¥{{ '%.2f'|format(s.discount_cents / 100) }}</td>
+        <td class="num"><b>¥{{ '%.2f'|format(s.total_cents / 100) }}</b></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
