@@ -80,7 +80,8 @@ class HandleReturnsController:
         paid_line = next((l for l in sale.line_items if l.item_id == item_id), None)
         if paid_line is None:
             raise UnknownItemError(f"Item {item_id} is not on this receipt")
-        sales_return.add_line_item(product, quantity, product.unit_price)
+        # the refund uses the price actually paid, not today's shelf price
+        sales_return.add_line_item(paid_line.product, quantity, paid_line.unit_price)
         sales_return.reason = sales_return.reason  # unchanged
 
     def finish_return(self, sales_return: SalesReturn) -> SalesReturn:
