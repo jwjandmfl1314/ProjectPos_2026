@@ -58,11 +58,12 @@ to freeze the clock (used for the recorded demo).
 
 ## Team and branches
 
-| Member | Role | Branch |
+| Role | Held by | Branch |
 | --- | --- | --- |
-| Jiang Wenjie | Maintainer, sale module, pricing | `feature/sale-module` |
-| Li Haoran | Return module, return validation | `feature/return-module` |
-| Wang Yuxin | Persistence, adapters, UI shell, tests | `feature/persistence-ui` |
+| Product Owner | Jiang Wenjie | `feature/sale-module` — sale aggregate, pricing, controllers |
+| Scrum Master | Jiang Wenjie | `feature/return-module` — return path and its validation rules |
+| Developer | Jiang Wenjie | `feature/persistence-ui` — schema, repositories, adapters, UI shell, tests |
 
-Each member codes on their own branch; branches are merged into `main` at the
-end of every sprint and are kept (never deleted) as required by the assignment.
+This project was carried out by one developer, so all three Scrum roles were held by the same person.
+Each module was developed on its own long-lived branch; branches are merged into `main` at the end of
+every sprint and are kept (never deleted), as the assignment requires.
